@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงเวลางาน - Check-in Form</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --primary-color: #4CAF50; /* Submit button accent color */
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            background-color: #252525;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: #333;
+            color: var(--text-color);
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        /* Hidden iframe for auto-submission trick */
+        #hidden-iframe {
+            display: none;
+        }
+        /* Success message styling */
+        #response-message {
+            margin-top: 15px;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            background-color: #4CAF50;
+            border-radius: 4px;
+            display: none; /* Hidden by default */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>ลงเวลางาน</h1>
+
+        <form 
+            action="https://docs.google.com/forms/d/e/1FAIpQLScR0_GNhA8codSQ4fi0WJL-Iojn-XGQsk7EuLBtH7bOvKlOgQ/formResponse" 
+            method="POST" 
+            target="hidden-iframe"
+            onsubmit="showConfirmation()"
+        >
+            
+            <div class="form-group">
+                <label for="name">ชื่อ - สกุล (Type your name)</label>
+                <input type="text" id="name" name="entry.1017865246" placeholder="กรอกชื่อ-สกุลของคุณ" required>
+            </div>
+
+            <div class="form-group">
+                <label for="time">เวลาเข้างาน (Enter only numeric time, hours and minutes)</label>
+                <input 
+                    type="text" 
+                    id="time" 
+                    name="entry.1030097787" 
+                    placeholder="ใส่เฉพาะตัวเลขเวลา เช่น 0830 หรือ 800" 
+                    pattern="[0-9]{3,4}" 
+                    title="กรุณากรอกเวลาเป็นตัวเลข 3 หรือ 4 หลักเท่านั้น (เช่น 800 หรือ 0830)" 
+                    required
+                >
+            </div>
+
+            <button type="submit">บันทึกเวลาเข้างาน</button>
+            
+            <div id="response-message"></div>
+
+        </form>
+
+    </div>
+
+    <iframe id="hidden-iframe" name="hidden-iframe" onload="iframeLoaded()"></iframe>
+
+    <script>
+        const form = document.querySelector('form');
+        const submitButton = document.querySelector('button[type="submit"]');
+        const responseMessage = document.getElementById('response-message');
+
+        // Function to handle the form submission and prepare the UI
+        function showConfirmation() {
+            // Disable button and show loading text
+            submitButton.disabled = true;
+            submitButton.textContent = 'กำลังส่งข้อมูล...';
+            responseMessage.style.display = 'none';
+        }
+
+        // Function called when the hidden iframe loads (after form submission)
+        function iframeLoaded() {
+            // Check if the submission came from our form (by checking the button state)
+            if (submitButton.disabled) {
+                // 1. Show Success Message
+                responseMessage.style.display = 'block';
+                responseMessage.textContent = '✅ บันทึกข้อมูลเรียบร้อยแล้ว!';
+                
+                // 2. Clear the form fields
+                form.reset();
+                
+                // 3. Re-enable the button and hide the message after a short delay
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'บันทึกเวลาเข้างาน';
+                    responseMessage.style.display = 'none';
+                }, 3000); // Wait 3 seconds
+            }
+        }
+    </script>
+
+</body>
+</html>
